@@ -2,7 +2,15 @@
 extends HSlider
 class_name FPSHSlider
 
+## FPSHSlider
+##
+## A [HSlider] node that controls the fps cap as set in [member Engine.max_fps].[br]
+## See [member Engine.max_fps] for more information on when
+## this fps cap can apply.
 
+## If set, this node's [member enabled] state will be set to match
+## the value of [member Engine.max_fps] (or this slider) being larger than 0
+## every [method update]
 @export var uncapped_disables := false:
 	get:
 		return uncapped_disables
@@ -50,11 +58,13 @@ func _property_get_revert(property: StringName) -> Variant:
 func _ready() -> void:
 	update()
 
-
 func _value_changed(new_value:float) -> void:
 	Engine.max_fps = maxi(ceili(new_value), 0)
 	update()
 
+## Updates the value of this node to match the value set in [member Engine.max_fps].
+## This function is already called when a relevant change happens to this node,
+## and each process frame, if possible.
 func update() -> void:
 	set_value_no_signal(Engine.max_fps) # account for limiting applied by the engine
 	if uncapped_disables:

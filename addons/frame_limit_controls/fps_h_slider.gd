@@ -8,8 +8,8 @@ class_name FPSHSlider
 		return uncapped_disables
 	set(_value):
 		uncapped_disables = _value
+		update()
 		notify_property_list_changed()
-
 
 func _validate_property(property:Dictionary) -> void:
 	match (property.name):
@@ -19,7 +19,6 @@ func _validate_property(property:Dictionary) -> void:
 		"editable" when uncapped_disables:
 			property.usage |= PROPERTY_USAGE_READ_ONLY
 
-
 func _property_can_revert(property: StringName) -> bool:
 	match (property):
 		"min_value", "max_value", "step", "tick_count", "value", "allow_greater", "rounded":
@@ -27,7 +26,6 @@ func _property_can_revert(property: StringName) -> bool:
 		"editable" when uncapped_disables:
 			return true
 	return false
-
 
 func _property_get_revert(property: StringName) -> Variant:
 	match (property):
@@ -49,26 +47,22 @@ func _property_get_revert(property: StringName) -> Variant:
 			return editable
 	return null
 
-
 func _ready() -> void:
 	update()
 
 
 func _value_changed(new_value:float) -> void:
 	Engine.max_fps = maxi(ceili(new_value), 0)
-	set_value_no_signal(Engine.max_fps) # account for capping
-	if uncapped_disables:
-		editable = Engine.max_fps > 0
+	update()
 
-
-func update():
-	set_value_no_signal(Engine.max_fps)
+func update() -> void:
+	set_value_no_signal(Engine.max_fps) # account for limiting applied by the engine
 	if uncapped_disables:
 		editable = Engine.max_fps > 0
 
 func _process(_delta) -> void:
 	if visible:
-		# there is not way to get a signal for
-		# the engine's max_fps changing
+		# There is no way to get a signal for
+		# the engine's max fps changing.
 		# hooking ProjectSettings only works in editor
 		update()
